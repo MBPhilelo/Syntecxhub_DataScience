@@ -1,123 +1,159 @@
-# Understanding the Data Cleaning Utility
+# Understanding NumPy Data Explorer
 
-## What is this project about?
+## Purpose
 
-The first project helped you inspect a dataset. This one helps you prepare a dataset for later analysis. Messy data can contain missing entries, repeated rows, numbers stored as text and dates that cannot be read consistently. This application provides explicit cleaning choices and records their effects.
+This project demonstrates NumPy fundamentals through an interactive application. Instead of inspecting a table with named columns as in the Pandas project, you work with a numeric array and its positions, shape and axes. You can perform calculations on many values together and inspect what changes when the shape or broadcasting operand changes.
 
-A cleaner table is not automatically a more truthful table. For example, replacing a missing rating with the median is an estimate based on a rule; it is not the customer's actual rating. That is why the application keeps the original and provides a log.
+It is a numerical exploration project. It does not clean messy text data or train a prediction model.
 
-## Learn the files in this order
-
-1. `io_utils.py`: how a file becomes a Pandas DataFrame and how exports are produced.
-2. `cleaning.py`: the operations that transform a copy of the table.
-3. `app.py`: how interface selections become arguments passed to those operations.
-
-A DataFrame is a table. Its columns hold Series objects. Pandas methods operate on these columns and rows without requiring a manual loop through every cell for each calculation.
-
-## 1. Detect missing values
+## 1. Create an array
 
 ```python
-frame.isna().sum()
+import numpy as np
+a = np.arange(1, 13).reshape(3, 4)
 ```
 
-`isna()` returns True for missing cells. Summing those True values gives the number missing in each column. For a column with two missing values among ten rows, the missing percentage is `(2 / 10) * 100 = 20%`.
+`arange(1, 13)` generates integers from 1 through 12; 13 is excluded. `reshape(3, 4)` arranges those 12 elements into three rows and four columns.
 
-The string `unknown` is not automatically missing. If you ask to convert that column to numbers, it cannot be parsed and becomes missing with a warning.
+| Row position | Column 0 | Column 1 | Column 2 | Column 3 |
+| --- | --- | --- | --- | --- |
+| 0 | 1 | 2 | 3 | 4 |
+| 1 | 5 | 6 | 7 | 8 |
+| 2 | 9 | 10 | 11 | 12 |
 
-## 2. Standardise column names
+`shape` is (3, 4); `ndim` is 2; `size` is 12. `dtype` describes how each element is stored. The bundled sample is float64, so its storage uses `12 * 8 = 96` data bytes. This excludes Python object and application overhead.
 
-`standardize_names()` converts names such as `Sale Amount (ZAR)` to `sale_amount_zar`. It removes unsuitable separators, lowercases names and resolves collisions with suffixes. Two names that would both become `sale_amount` become `sale_amount` and `sale_amount_2`.
+Other creation methods include `np.zeros((3, 4))`, `np.ones((3, 4))` and `np.random.default_rng(42).integers(0, 100, size=(3, 4))`. The last expression uses a fixed seed and generates integers from 0 through 99.
 
-This affects column labels only. It does not modify the text inside cells.
-
-## 3. Convert data types
+## 2. Index one value
 
 ```python
-pd.to_numeric(series, errors='coerce')
-pd.to_datetime(series, format='%Y-%m-%d', errors='coerce')
+a[1, 2]
 ```
 
-Number conversion turns a text value like `"1200"` into a number. Date conversion parses an ISO string like `2026-01-01`. `errors='coerce'` turns unparseable values into missing values rather than stopping the whole operation.
+The first position is the row; the second is the column. Positions start at zero, so row 1 is the second row and column 2 is the third column. The result is **7**.
 
-The application counts newly missing values using:
+## 3. Slice a subset
 
 ```python
-(source.notna() & converted.isna()).sum()
+a[0:2, 1:4]
 ```
 
-This identifies cells that existed before conversion but failed parsing. The count is recorded in the log. `%Y` means four-digit year, `%m` month and `%d` day. Use `%d/%m/%Y` for a value such as `31/01/2026`.
+This keeps rows 0 and 1 and columns 1, 2 and 3. Stop positions are excluded. The result contains rows `[2, 3, 4]` and `[6, 7, 8]`.
 
-## 4. Remove duplicate rows
+A third value specifies the step: `a[0:3:2, 0:4:2]` selects rows 0 and 2 and columns 0 and 2, giving `[1, 3]` and `[9, 11]`.
+
+NumPy basic slices usually share memory with the source. This app returns a copy so a later change to a derived result cannot overwrite the original matrix.
+
+## 4. Element-wise maths
 
 ```python
-cleaned = cleaned.drop_duplicates()
+a + 2
+np.square(a)
 ```
 
-Rows are compared across all columns. The first copy is retained. Two records with the same customer ID but different dates are not exact duplicates and remain.
+These expressions add 2 to each element or square each element. They are not matrix multiplication. Division by zero is rejected by the app. Square root of negative input is rejected because this explorer uses real values rather than complex numbers.
 
-Type conversion happens first, so text values `01` and `1` may both become numeric 1. If their other columns also match, one row can then be removed. Review whether this rule fits the meaning of your data.
+A Python list behaves differently for some operators: `[1, 2] * 2` repeats the list, producing `[1, 2, 1, 2]`; `np.array([1, 2]) * 2` produces numerical values `[2, 4]`.
 
-## 5. Choose a missing-value rule
+## 5. Statistics and axes
 
-| Rule | What it does | Example |
+For the sample:
+
+- Sum = `1 + 2 + ... + 12 = 78`.
+- Mean = `78 / 12 = 6.5`.
+- Median = `(6 + 7) / 2 = 6.5`.
+- Minimum = 1; maximum = 12.
+- Population variance = `sum((x - 6.5)**2) / 12 = 143 / 12`.
+- Population standard deviation = `sqrt(143 / 12)`, approximately 3.4521.
+
+| Expression | What it reduces | Output |
 | --- | --- | --- |
-| Keep missing | Makes no replacement | Leave a date unknown when it cannot be established |
-| Drop rows | Removes rows missing any selected column | Remove records without a required identifier |
-| Mean | Replaces numeric missing values with the arithmetic average | Mean of 10, 20, 30 is 20 |
-| Median | Uses the middle observed value | Median of 10, 20, 100 is 20 |
-| Mode | Uses the most frequent observed value | Mode of A, A, B is A |
-| Constant | Uses the value you specify | Replace missing category with Unknown |
+| `np.sum(a)` | All elements | 78 |
+| `np.sum(a, axis=0)` | Rows, leaving one result per column | 15, 18, 21, 24 |
+| `np.sum(a, axis=1)` | Columns, leaving one result per row | 10, 26, 42 |
 
-The correct choice depends on the data and purpose. The mean is more sensitive to extreme values than the median. A mode replacement can overrepresent a common category. Dropping rows can lose information and alter the sample. There is no universally correct option.
+For the first column, `1 + 5 + 9 = 15`. For the first row, `1 + 2 + 3 + 4 = 10`. These concrete calculations help explain which direction each axis reduces.
 
-Mean/median are available only for numeric columns. A column with every value missing cannot supply a mean, median or mode; the app retains those missing values and logs a warning. A meaningful constant may be supplied instead.
+The app uses population standard deviation with `ddof=0`, not sample standard deviation with `ddof=1`.
 
-## 6. Follow the sample demonstration
+## 6. Reshape
 
-The raw sample contains 15 rows, including three redundant copies, and five missing cells. Remove duplicates to obtain 12 rows. Request Number for the amount and Date for the sale date. One invalid amount and one invalid date become missing.
+```python
+a.reshape(4, 3)
+```
 
-Fill the amount using median, region using mode and rating using median. The result contains 12 rows and two missing date entries. These remaining dates are intentionally kept unknown.
+The values are arranged into four rows and three columns without changing their order. The new shape is valid because `4 * 3 = 12`. A shape (5, 3) fails because it requires 15 elements.
 
-The observed valid amount values after duplicate removal and conversion are:
+Reshape is different from transpose. A transpose exchanges axes; reshape reinterprets the sequence in another shape. This app uses row-major C order and copies the result.
 
-`1200, 850, 400, 950, 1500, 600, 750, 1100, 500, 1300`
+## 7. Broadcasting
 
-Sorted:
+```python
+vector = np.array([10, 20, 30, 40])
+a + vector
+```
 
-`400, 500, 600, 750, 850, 950, 1100, 1200, 1300, 1500`
+The vector contains one adjustment per column. NumPy applies those four adjustments to every row, giving `[11, 22, 33, 44]` for the first row.
 
-There are ten values, so median = `(850 + 950) / 2 = 900`. Both missing amount cells receive 900. The rating median is 4. Gauteng is the most frequent observed region, so it supplies the mode replacement.
+For one adjustment per row:
 
-Exact accounting in implemented order:
+```python
+vector = np.array([10, 20, 30])
+a + vector[:, None]
+```
 
-- Original missing cells: **5**.
-- Conversion creates **2** missing cells: subtotal **7**.
-- Duplicate removal eliminates **1** missing cell belonging to a repeated row: subtotal **6**.
-- Filling replaces **4** cells: **2** missing dates remain.
+`[:, None]` changes vector shape from (3,) to (3, 1). The middle row becomes `[25, 26, 27, 28]` because 20 is added to each value in `[5, 6, 7, 8]`.
 
-This illustrates why counts must be tracked at each stage rather than assumed to decrease automatically.
+Compatibility is checked from the rightmost dimension: each pair must match or one dimension must be 1. A (3, 4) matrix and a (4,) vector are compatible. A (3, 4) matrix and a (3,) vector are not; the per-row case needs shape (3, 1).
 
-## 7. The cleaning log
+Broadcasting does not require making a physical repeated copy of the smaller vector, although the operation's output still occupies storage.
 
-The JSON file contains original and resulting row/missing counts, remaining duplicates, column-name mappings, parsing warnings, operation records and the chosen configuration. Each operation's Count has a stated meaning in Details: renamed columns, conversion attempts, removed rows or filled cells.
+## 8. Save and load
 
-The log records rules and counts, not a full cell-by-cell edit history. Keep the source dataset so you can investigate individual records.
+```python
+np.save('array.npy', a, allow_pickle=False)
+loaded = np.load('array.npy', allow_pickle=False)
+```
 
-## 8. Practice questions and answers
+NPY stores shape, dtype and array values. The app lets you download this file and upload it again. Its supported current 2D shape and dtype should be retained. A source 1D NPY array is intentionally normalised to one row by this explorer.
 
-1. **Why preserve the original table?** To compare changes and investigate values that failed conversion or were removed.
-2. **Is a missing value the same as zero?** No; zero is an observed value, while missing means the value is unavailable.
-3. **Does changing a column label to snake_case clean cell values?** No.
-4. **What happens to `bad-date` during Date conversion?** It becomes missing and a parse warning is recorded.
-5. **What happens to an all-missing column when Mode is selected?** Missing values remain because there is no observed mode.
-6. **Why remove duplicates before computing replacement statistics?** Duplicate observations can change the mean or frequency counts. This app defines its replacement statistics after deduplication.
-7. **What are the documented sample results?** 12 rows, 2 missing dates, 0 duplicate rows.
-8. **Can filling create duplicates?** Yes. The app reports the final duplicate count but does not perform an unrequested second deduplication pass.
-9. **Is this a prediction model?** No; it is a data-preparation utility with simple statistical imputation.
-10. **Can the application prove a replacement is the true value?** No. It records the rule used to estimate it.
+CSV stores textual numeric rows without dtype metadata. The app loads CSV as float64. Do not add column headers to these numeric CSV files.
 
-## 9. Explain the project
+## 9. Compare performance honestly
 
-Practise saying: “My application detects common data-quality issues and lets the user choose cleaning rules. Pandas transforms a copy of the dataset, and Streamlit displays the original, cleaned preview and operation log. The user can export the cleaned table and review what changed.”
+Both methods calculate the same expression:
 
-Then demonstrate a conversion failure, explain why it became missing and justify the replacement rule you choose.
+```python
+numpy_result = array * array + 1.0
+list_result = [x * x + 1.0 for x in values]
+```
+
+The app creates matching float inputs, warms up both methods, checks output equality and records multiple runs with `time.perf_counter()`. It alternates which method runs first and reports the median time.
+
+The ratio is `Python list median time / NumPy median time`. If the recorded times were 10 ms and 2 ms respectively, the ratio would be `10 / 2 = 5`. That is a hypothetical calculation, not a claimed result from your computer. A ratio greater than 1 means NumPy was faster in that run; less than 1 means the list was faster.
+
+Creating inputs and converting lists/arrays are excluded from the timing. Allocating the operation's output is included. Results vary and should be described with the measured input size and repeat count. A local experiment does not prove a universal speed advantage.
+
+## 10. Understand the code
+
+`array_operations.py` holds array validation, creation, slicing, statistics, transformations, input/output and timing. `app.py` calls those functions and displays the results using Streamlit and Plotly. Its sidebar supplies input data. Each tab's operation uses the original array independently.
+
+Streamlit reruns the script when a control changes. The benchmark runs only when its button is clicked and keeps its last result in session state. The Save & load options include only nonempty, valid transformation results.
+
+## 11. Practice with answers
+
+1. **What does shape (3, 4) mean?** Three rows and four columns.
+2. **How many elements does that array contain?** `3 * 4 = 12`.
+3. **What is the sample value at [1, 2]?** 7.
+4. **Does a slice 0:2 include position 2?** No; it includes positions 0 and 1.
+5. **What are the sample column sums?** 15, 18, 21, 24.
+6. **Why does reshape(5, 3) fail?** It needs 15 elements, but only 12 exist.
+7. **How many values does per-column broadcasting need?** Four for this sample.
+8. **Why add `[:, None]` for per-row adjustments?** It creates the compatible (3, 1) operand shape.
+9. **Does NPY preserve dtype?** Yes, for the supported numeric array saved here.
+10. **Does CSV preserve dtype metadata?** No; this app parses it as float64.
+11. **What does a benchmark ratio of 0.8 mean?** The Python list took 0.8 times the NumPy time, so the list was faster in that measured run.
+12. **Is this machine learning?** No; it demonstrates numerical array operations and a timing experiment.
+
+Practise each operation and explain why its output has the observed values and shape.

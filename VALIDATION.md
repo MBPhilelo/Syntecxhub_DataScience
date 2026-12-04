@@ -1,23 +1,13 @@
 # Executed validation
 
-Tested using Python 3.12, Pandas 2.2.3, Streamlit 1.65.0, Plotly 7.1.0 and openpyxl 3.1.5 in the supplied Linux environment.
+Tested in the supplied Linux environment with Python 3.12, NumPy 2.3.5, Pandas 2.2.3, Streamlit 1.65.0 and Plotly 7.1.0.
 
-`python -m unittest discover -s tests -v`: **13 tests passed** (12 cleaning/input-output tests and one simulated interface workflow).
+`python -m unittest discover -s tests -v`: **17 tests passed** (16 numerical/input-output checks and one simulated interface workflow).
 
-Covered:
+Coverage: sequence/zero/one creation; reproducible random generation; indexing and slicing; empty and invalid slices; known global and axis-wise statistics; mathematical operations and invalid/overflow cases; valid/invalid reshape; per-row/per-column broadcasting; numeric text input; finite real array validation; NPY shape/dtype/value round trips; object/invalid files; equal-output benchmark with positive recorded times; sample-file consistency and input preservation.
 
-- Unique snake_case names, including name collisions and empty labels.
-- Number and date conversions with failed-parse accounting.
-- Original input preservation.
-- Duplicate detection after type conversion.
-- Mean, median, mode and constant replacement.
-- All-missing columns with no available replacement statistic.
-- Dropping rows based on selected columns.
-- Explicit date formats and date constants.
-- Invalid plans, unchanged output and zero-row data.
-- Documented sample outcomes and cleaned CSV/XLSX exports.
-- UI sample loading, type selection, fill settings, final counts, invalid-plan messages and upload waiting state.
+The UI workflow checks the sample, index lookup, reshape controls, broadcasting input, zero-divisor warning, benchmark button and upload waiting state using Streamlit AppTest. Server startup was also checked; its local health endpoint returned `ok`.
 
-Additional checks: sample CSV/XLSX DataFrames agree; local Streamlit server health returned `ok`.
+Rendered browser screenshot review and real browser upload/download clicks were not performed. The Windows setup commands were documented but not executed on Windows. Verify the README demonstration on your computer before submission.
 
-The UI was exercised using Streamlit AppTest. A rendered browser screenshot review and real browser upload/download click test were not performed. The Windows commands were documented but not executed on Windows. Reproduce the README demonstration on your own machine before submitting.
+No fixed performance ratio is asserted by the tests. The benchmark is validated for equal outputs and measurement structure, because actual speed depends on the execution environment.

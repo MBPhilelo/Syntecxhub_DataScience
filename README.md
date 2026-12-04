@@ -1,99 +1,102 @@
-# Data Cleaning Utility
+# NumPy Data Explorer
 
-Syntecxhub Data Science Internship - Week 1, Project 3. This is the second project completed in our sequence; its number in the task brief is **Project 3**.
+Syntecxhub Data Science Internship - Week 1, **Project 1: NumPy Data Explorer**. This is the third project completed in our work sequence; its number in the brief remains Project 1.
 
-A Python and Streamlit application that identifies missing values, converts column types, parses dates, removes duplicate rows, standardises column names and exports cleaned data with an operation log. The original DataFrame is preserved.
+A Python application with a Streamlit interface for array creation, indexing, slicing, mathematical and axis-wise statistics, reshaping, broadcasting, NumPy save/load operations and a measured performance comparison with Python lists.
 
-## Run in VS Code on Windows
+## Start in VS Code on Windows
 
-Extract the ZIP and open **Syntecxhub_Data_Cleaning_Utility** in VS Code. Start a new terminal in that folder and execute these commands separately. Python 3.12 was used for testing.
+Extract the ZIP. Open the **Syntecxhub_NumPy_Data_Explorer** folder in VS Code, then open its terminal. Use Python 3.12, which was used for testing.
+
+Run the following commands **one at a time**. Press Enter after each command and wait for it to finish before entering the next.
+
+**1. Create the environment:**
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-Open the Local URL shown in the terminal. If your first project is still running on port 8501, Streamlit may choose a different port. You can stop the first app with Ctrl+C, or explicitly run this app on port 8502:
+**2. Install packages:**
 
 ```powershell
-.\.venv\Scripts\python.exe -m streamlit run app.py --server.port 8502
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-The new project has its own `.venv`. It does not assume the first project's environment exists. In VS Code, select this project's `.venv` through **Ctrl+Shift+P > Python: Select Interpreter**.
+**3. Start the dashboard:**
 
-Next time, use only the Streamlit launch command; do not run `cleaning.py` directly. On macOS/Linux, use `python3 -m venv .venv` and `.venv/bin/python` in place of the Windows executable path.
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.port 8503
+```
 
-## Reproducible demonstration
+Open **http://localhost:8503**. Keep the terminal running; Ctrl+C stops the app. On later runs, use only command 3. This project has its own environment, separate from the other two projects. Select its `.venv` using **Ctrl+Shift+P > Python: Select Interpreter** in VS Code.
 
-1. Leave **Messy sample data** selected. Inspect original: **15 rows, 5 missing cells, 3 duplicate rows**.
-2. In **Cleaning plan**, retain the default name-standardisation and duplicate-removal settings.
-3. Convert **Sale Date** to **Date** and **Sale Amount (ZAR)** to **Number**. Retain the ISO date format `%Y-%m-%d`.
-4. Select **Fill per column**. Choose **Sale Amount (ZAR)**, **Region** and **Rating**.
-5. Use **Median** for the amount and rating, and **Mode** for region.
-6. Open **Cleaned preview**. Expect **12 rows, 2 missing cells and 0 duplicate rows**. The invalid date and originally missing date remain missing. The invalid amount is replaced using the same median as the originally missing amount.
-7. Open **Cleaning log**. Review the two parse warnings and operation records. Download the JSON log.
-8. Download cleaned CSV or Excel. Example outputs from this exact plan are provided in `examples/`.
-
-Column names become customer_id, sale_date, region, sale_amount_zar and rating. The amount replacement is **900**, rating replacement is **4**, and region replacement is **Gauteng**. The value `" Limpopo "` remains distinct from `"Limpopo"`: column-name standardisation does not trim cell contents.
-
-## How to use your own data
-
-Switch to **Upload a file**. CSV supports configurable separators and encodings. XLSX supports worksheet selection. In the plan, conversions are optional; every column starts at **Keep original**. Missing values default to **Keep missing**. The preview updates when controls change, and the original table remains visible.
-
-Use **Drop rows** when removing records with missing selected values is justified. Use **Fill per column** when a stated replacement rule is appropriate. Filling missing data does not reconstruct the unknown true values.
+On macOS/Linux, create the environment with `python3 -m venv .venv`, then use `.venv/bin/python` instead of the Windows executable path.
 
 ## Requirement mapping
 
-| Task requirement | Implemented feature |
+| Brief requirement | Application feature |
 | --- | --- |
-| Detect missing values | Per-column counts, percentages, original/cleaned profiles |
-| Drop/fill/impute | Drop rows based on selected columns; mean, median, mode or constant replacement |
-| Fix data types and parse dates | Explicit Number, Date and Text conversions; configurable date format |
-| Remove duplicates | Exact row duplicates, with first occurrence retained |
-| Standardise column names | ASCII lowercase snake_case, unique suffixes and fallback names |
-| Output cleaned dataset and brief cleaning log | CSV/XLSX data exports and downloadable JSON log |
+| Array creation | Sequence, zeros, ones, reproducible random integers, manual numeric entry |
+| Indexing and slicing | Element lookup by row/column; rectangular slices with configurable start, stop and step |
+| Mathematical operations | Scalar addition, multiplication, division, square and square root |
+| Axis-wise and statistical operations | Sum, mean, median, minimum, maximum and population standard deviation over all values or axis 0/1 |
+| Reshaping | Change rows and columns while preserving element count and order |
+| Broadcasting | Add one value per column or per row using shape-compatible vectors |
+| Save/load | NPY download/upload plus headerless numeric CSV |
+| Compare with Python lists | Repeated timings of the same expression, equality check, medians and recorded results |
 
-## Pipeline order and important behaviour
+## Demonstration
 
-1. Standardise names.
-2. Convert selected types. Invalid values become missing and trigger warnings.
-3. Remove exact duplicate rows.
-4. Handle missing data.
+1. Keep **Sample array** selected. It contains values 1 through 12 in shape **(3, 4)**.
+2. In **Index & slice**, use row 1 and column 2. Expect **7**.
+3. Set row start 0, row stop 2, column start 1, column stop 4, both steps 1. Expect rows `[2, 3, 4]` and `[6, 7, 8]`.
+4. In **Maths & statistics**, select All elements. Sum is **78**, mean and median are **6.5**, minimum is **1**, maximum is **12**.
+5. Choose **Per column · axis 0**. Column sums are **15, 18, 21, 24**. Choose **Per row · axis 1** for **10, 26, 42**.
+6. In **Reshape**, enter 4 rows and 3 columns. The values retain their order. A 5-by-3 reshape is rejected because 15 does not equal 12.
+7. In **Broadcasting**, choose Per column and enter `10,20,30,40`. The first output row is **11, 22, 33, 44**.
+8. Choose Per row and enter `10,20,30`. The middle output row is **25, 26, 27, 28**.
+9. In **Performance**, click **Run comparison**. Review medians, individual repeats and output equality. Download the benchmark report if needed. Times are measured on the machine running the app, so no speed ratio is pre-assumed.
+10. In **Save & load**, choose Original array and download NPY. Upload it through the sidebar. Verify shape, dtype and values match.
 
-This order matters. For example, `01` and `1` may become the same numeric value and therefore duplicate rows after conversion. Mean/median/mode are calculated after duplicate removal. Filling can introduce new duplicate rows; the final duplicate count reports them rather than silently removing them in a second pass.
+Each transformation starts from the original loaded/generated matrix, not from the previous tab's result. The Save & load tab lets you choose which valid result to export. Download and reload a derived result if you want to use it as the input to another operation.
 
-Missing-cell totals need not always decrease: parsing invalid strings can create missing values. The log states conversion attempts and parse failures separately. CSV defaults treat some strings such as `NA` as missing; blank lines are skipped. An empty string used as a text replacement may be interpreted as missing if the exported file is read again.
+## Files
 
-## Project files
-
-- `app.py`: interface, original/cleaned comparison, controls and downloads.
-- `cleaning.py`: name handling, missing profile and cleaning pipeline.
-- `io_utils.py`: CSV/XLSX reading and exports.
-- `data/`: fictional messy CSV and XLSX samples.
-- `examples/`: cleaned CSV and JSON log from the documented demonstration.
-- `LEARNING_GUIDE.md`: explanations, worked examples and practice questions.
-- `PROJECT_REPORT.md`: objective, method, reproducible results and limitations.
+- `app.py`: Streamlit controls, array tables, charts and downloads.
+- `array_operations.py`: independently testable NumPy operations and benchmark.
+- `data/sample_array.npy`: the default 3-by-4 float64 array.
+- `data/sample_array.csv`: equivalent headerless numeric CSV.
+- `LEARNING_GUIDE.md`: concepts, code examples, calculations and practice answers.
+- `PROJECT_REPORT.md`: purpose, implementation and results.
 - `SUBMISSION_GUIDE.md`: submission steps.
-- `VALIDATION.md`: executed checks and limits of verification.
-- `tests/`: cleaning, input/output and simulated interface checks.
+- `VALIDATION.md`: executed checks and verification limits.
+- `tests/`: NumPy operation and simulated UI checks.
 
-## Checks
+## Run checks
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-## Limits
+## Supported data and limits
 
-This project uses simple statistical imputation, not predictive imputation. Numeric conversion does not strip currency symbols or thousands separators inside strings: normalise those explicitly in a future extension, or review them when they fail to parse. Mixed date parsing can be ambiguous; explicit formats are preferred. Column-name cleaning does not correct spelling, capitalisation or whitespace in cell values. Upload size is limited to 20 MB; use small datasets because processing and exports occur in memory. XLSX exports do not preserve source formatting or formulas, and reading can omit completely blank trailing rows. Review parse failures and row removals before using the output.
+- The app works with nonempty finite real numeric arrays, represented internally as 2D matrices. A loaded 1D array becomes one row. Text, booleans, complex arrays, NaN and infinity are rejected. Missing-data cleaning belongs to the previous project.
+- At most 20,000 elements are accepted; generated arrays are limited to 100 rows and 100 columns. Tables and heatmaps preview at most 100-by-100 cells. Calculations and exports still use all accepted elements.
+- Uploads are limited to 2 MB. NPY version 1 or 2 is supported, with numeric dtype checks and `allow_pickle=False`; NPZ archives and object arrays are not supported.
+- CSV must have no header and contain only numeric values. It is loaded as float64. NPY preserves the current 2D shape and dtype. CSV does not carry dtype metadata.
+- Arithmetic and broadcasting use float64 to avoid ordinary integer overflow; very large integers can lose precision when converted. Extremely large finite numbers can also overflow reductions such as standard deviation. Use ordinary numerical learning datasets and inspect results.
+- Reshaping uses C order (row-major order); it is not transposition. Basic slicing results are copied in this app to preserve the original.
+- Benchmark setup and conversion are excluded; output allocation is included. Repeated trials alternate execution order. Results depend on array size, hardware, implementation and current system load. The benchmark does not establish that NumPy always outperforms every list operation.
+- `nbytes` reports numeric buffer storage, not total application memory.
 
 ## Documentation
 
-- Pandas missing data: https://pandas.pydata.org/docs/user_guide/missing_data.html
-- Number conversion: https://pandas.pydata.org/docs/reference/api/pandas.to_numeric.html
-- Date conversion: https://pandas.pydata.org/docs/reference/api/pandas.to_datetime.html
-- Duplicates: https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.drop_duplicates.html
+- NumPy array creation: https://numpy.org/doc/stable/user/basics.creation.html
+- Indexing: https://numpy.org/doc/stable/user/basics.indexing.html
+- Broadcasting: https://numpy.org/doc/stable/user/basics.broadcasting.html
+- Reshape: https://numpy.org/doc/stable/reference/generated/numpy.reshape.html
+- Save: https://numpy.org/doc/stable/reference/generated/numpy.save.html
+- Load: https://numpy.org/doc/stable/reference/generated/numpy.load.html
 - Streamlit: https://docs.streamlit.io/
 
-Read and practise the project before submitting; follow the programme's assistance and authorship rules.
+Practise the demonstration and read the code before submission. Follow the programme's requirements about assistance and authorship.
